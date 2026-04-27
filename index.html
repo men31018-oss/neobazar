@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neobazar</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#0f172a;color:white;}
+
+header {
+  background:#020617;
+  padding:15px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+}
+
+.container {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:15px;
+  padding:15px;
+}
+
+.card {
+  background:#1e293b;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.card img {
+  width:100%;
+  height:180px;
+  object-fit:cover;
+}
+
+.card-body {padding:10px;}
+
+.price {color:#38bdf8;margin:5px 0;}
+
+.small {font-size:13px;opacity:0.8;}
+
+.btn {
+  display:block;
+  text-align:center;
+  padding:8px;
+  margin-top:5px;
+  border-radius:8px;
+  color:white;
+  text-decoration:none;
+}
+
+.buy {background:#22c55e;}
+.del {background:red;}
+
+.admin {
+  background:#111;
+  padding:10px;
+}
+
+.admin input, .admin select {
+  margin:5px;
+  padding:6px;
+}
+
+.footer {
+  background:#020617;
+  text-align:center;
+  padding:15px;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🛒 NEOBÁZAR</header>
+
+<div class="admin">
+<h3>➕ Tovar qo‘shish</h3>
+<input id="name" placeholder="Nomi">
+<input id="price" placeholder="Narx">
+<input id="image" placeholder="Rasm link">
+<input id="stock" placeholder="Soni">
+
+<select id="category">
+<option value="telefon">Telefon</option>
+<option value="aksessuar">Aksessuar</option>
+<option value="boshqa">Boshqa</option>
+</select>
+
+<button onclick="addProduct()">Qo‘shish</button>
+</div>
+
+<div class="container" id="list"></div>
+
+<div class="footer">
+📞 Aloqa: 335592424
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("neobazar")) || [];
+
+function render(){
+  let box = document.getElementById("list");
+  box.innerHTML = "";
+
+  products.forEach((p,i)=>{
+    box.innerHTML += `
+    <div class="card">
+      <img src="${p.image}">
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <div class="price">${p.price} so‘m</div>
+        <div class="small">Kategoriya: ${p.category}</div>
+        <div class="small">Ombor: ${p.stock}</div>
+        <div class="small">Sotilgan: ${p.sold}</div>
+
+        <a class="btn buy" onclick="order(${i})">🛒 Zakaz</a>
+        <a class="btn del" onclick="removeItem(${i})">❌ O‘chirish</a>
+      </div>
+    </div>`;
+  });
+}
+
+function addProduct(){
+  let p = {
+    name:name.value,
+    price:price.value,
+    image:image.value,
+    stock:stock.value,
+    sold:0,
+    category:category.value
+  };
+
+  products.push(p);
+  localStorage.setItem("neobazar", JSON.stringify(products));
+  render();
+}
+
+function order(i){
+  let phone = prompt("Telefon raqamingizni kiriting:");
+  if(!phone) return;
+
+  if(products[i].stock > 0){
+    products[i].stock--;
+    products[i].sold++;
+
+    alert("Zakaz qabul qilindi! Tez orada bog‘lanamiz 📞 " + phone);
+  } else {
+    alert("Tovar tugagan");
+  }
+
+  localStorage.setItem("neobazar", JSON.stringify(products));
+  render();
+}
+
+function removeItem(i){
+  if(confirm("O‘chirishni tasdiqlaysizmi?")){
+    products.splice(i,1);
+    localStorage.setItem("neobazar", JSON.stringify(products));
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
